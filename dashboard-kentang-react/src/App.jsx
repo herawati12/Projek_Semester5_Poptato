@@ -29,7 +29,7 @@ export default function App(){
   const [result,setResult]=useState(null)
   const [error,setError]=useState('')
   const [weight,setWeight]=useState('')
-  const [threshold,setThreshold]=useState(0.5)
+  const threshold = 0.5 // Threshold tetap digunakan oleh API, tanpa kontrol di dashboard
   const [history,setHistory]=useState([])
   const [activeTab,setActiveTab]=useState('dashboard')
   const [gradeMode,setGradeMode]=useState(false)
@@ -196,13 +196,13 @@ export default function App(){
       <button className={'nav-item '+(activeTab==='history'?'active':'')} onClick={()=>setActiveTab('history')}><Layers3 size={19}/> Riwayat Sortasi</button>
       <div className="side-caption second">SISTEM</div>
       <div className="system-card"><div className="system-top"><span className={'dot '+(health==='online'?'live':'')}/><strong>{health==='online'?'Model aktif':health==='checking'?'Memeriksa model...':'Model tidak aktif'}</strong></div><div>ResNet50 · FastAPI</div><button className="system-refresh" onClick={checkHealth}><RefreshCw size={13}/> Periksa koneksi</button></div>
-      <div className="sidebar-bottom"><div className="mini-icon"><ShieldCheck size={18}/></div><div><strong>Proyek PBL Kentang</strong><small>Sistem sortir visual & berat</small></div></div>
+      {/* <div className="sidebar-bottom"><div className="mini-icon"><ShieldCheck size={18}/></div><div><strong>Proyek PBL Kentang</strong><small>Sistem sortir visual & berat</small></div></div> */}
     </aside>
     <main className="main">
       <header className="topbar"><div className="crumb">Workspace <span>/</span> <b>{activeTab==='dashboard'?'Dashboard':'Riwayat Sortasi'}</b></div><div className="topbar-right"><div className={'connection '+(health==='online'?'on':'off')}><span className="dot"/>{health==='online'?'API Connected':health==='checking'?'Connecting...':'API Offline'}</div><div className="avatar">P</div></div></header>
       <div className="content">
       {activeTab==='dashboard'? <>
-        <div className="heading-row"><div><div className="eyebrow"><span className="eyebrow-line"/> SMART SORTING SYSTEM</div><h1>Dashboard Sortasi Kentang<span className="title-dot">.</span></h1><p className="subtitle">Analisis kondisi visual kentang menggunakan AI, terintegrasi dengan sistem grading berat.</p></div><div className="date-chip"><Clock3 size={16}/>{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>
+        <div className="heading-row"><div><div className="eyebrow"><span className="eyebrow-line"/> SMART SORTING SYSTEM</div><h1>Dashboard Sortasi Kentang<span className="title-dot">.</span></h1><p className="subtitle">Implementasi Sistem Cerdas Berbasis IoT untuk Penentuan Grade Kentang Berdasarkan Berat dan kondisi visual Menggunakan Convolutional Neural Network (CNN)</p></div><div className="date-chip"><Clock3 size={16}/>{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>
         {historyError?<p className="inline-error">{historyError}</p>:null}
         <div className="metrics"><Metric icon={ScanLine} label="Total Pemeriksaan" value={history.length} note="Tersimpan di SQLite"/><Metric icon={CheckCircle2} label="Kentang Good" value={goodCount} note={history.length?`${format(100*goodCount/history.length)}% dari total`:'Belum ada pemeriksaan'}/><Metric icon={CircleAlert} label="Kentang Bad" value={badCount} note={history.length?`${format(100*badCount/history.length)}% dari total`:'Belum ada pemeriksaan'} tone="orange"/><Metric icon={Zap} label="Respons API Terakhir" value={lastLatency===null?'—':`${lastLatency} ms`} note="Termasuk transfer & inferensi" tone="blue"/></div>
         
@@ -236,17 +236,17 @@ export default function App(){
             <div className="predicted-heading">HASIL PREDIKSI</div>
             {result?<div className={'result-block '+(result.kondisi_visual==='GOOD'?'good':'bad')}><div className="result-icon">{result.kondisi_visual==='GOOD'?<Check size={24}/>:<CircleAlert size={24}/>}</div><div><small>KONDISI KENTANG</small><strong>{result.kondisi_visual}</strong><span>Confidence {format(result.confidence*100,2)}%</span></div></div>:<div className="awaiting"><ScanLine size={24}/><strong>Menunggu analisis</strong><span>Ambil gambar dan klik “Analisis Kentang”</span></div>}
             <div className="probabilities"><div className="prob-header"><span>Good Condition</span><b>{result?`${format(result.probabilitas_good*100,2)}%`:'—'}</b></div><div className="track"><div className="fill good-fill" style={{width:`${result?result.probabilitas_good*100:0}%`}}/></div><div className="prob-header"><span>Bad Condition</span><b>{result?`${format(result.probabilitas_bad*100,2)}%`:'—'}</b></div><div className="track"><div className="fill bad-fill" style={{width:`${result?result.probabilitas_bad*100:0}%`}}/></div></div>
-            <div className="analysis-settings"><label><input type="checkbox" checked={gradeMode} onChange={e=>{setGradeMode(e.target.checked);setResult(null)}}/><span>Aktifkan simulasi grading berat</span></label>{gradeMode?<div className="weight-row"><Scale size={17}/><input type="number" placeholder="Berat kentang (gram)" value={weight} min="0.1" step="0.1" onChange={e=>setWeight(e.target.value)}/><span>gram</span></div>:null}<div className="threshold-row"><span>Threshold Bad</span><span>{threshold.toFixed(2)}</span></div><input className="range" type="range" min="0.05" max="0.95" step="0.05" value={threshold} onChange={e=>setThreshold(Number(e.target.value))}/></div>
+            <div className="analysis-settings"><label><input type="checkbox" checked={gradeMode} onChange={e=>{setGradeMode(e.target.checked);setResult(null)}}/><span>Aktifkan simulasi grading berat</span></label>{gradeMode?<div className="weight-row"><Scale size={17}/><input type="number" placeholder="Berat kentang (gram)" value={weight} min="0.1" step="0.1" onChange={e=>setWeight(e.target.value)}/><span>gram</span></div>:null}</div>
             {result && gradeMode?<div className="grade-response"><span>KEPUTUSAN SORTIR</span><strong>{result.keputusan_sortir}</strong><small>{result.golongan_ukuran?`Golongan ukuran: ${result.golongan_ukuran}`:'Tidak dilanjutkan ke grading berat'}</small></div>:null}
             {error?<p className="inline-error"><CircleAlert size={15}/> {error}</p>:null}
             <button className="btn primary full predict-btn" onClick={predict} disabled={loading||!file||health!=='online'}>{loading?<><RefreshCw className="spin" size={18}/> Menganalisis...</>:<><ScanLine size={18}/> Analisis Kentang <ArrowRight size={17}/></>}</button>
-            <p className="disclaimer">Prediksi visual berbasis model. Verifikasi fisik tetap diperlukan sebelum sortasi nyata.</p>
+            {/* <p className="disclaimer">Prediksi visual berbasis model. Verifikasi fisik tetap diperlukan sebelum sortasi nyata.</p> */}
           </section>
         </div>
         {/* {result && file ? <ProcessingSteps file={file} result={result} /> : null} */}
-        <div className="bottom-grid"><section className="card history-card"><div className="card-heading compact"><div><div className="kicker">03 / RECENT ACTIVITY</div><h2>Riwayat Pemeriksaan</h2></div><button className="text-button" onClick={()=>setActiveTab('history')}>Lihat semua <ArrowRight size={15}/></button></div><HistoryTable rows={history.slice(0,5)}/></section><section className="card system-info"><div className="kicker">SYSTEM OVERVIEW</div><h2>Alur Pemrosesan</h2><div className="process-list"><div><span className="process-icon"><Camera size={18}/></span><div><b>Image Acquisition</b><small>Webcam / Upload Foto</small></div><Check size={17}/></div><div><span className="process-icon"><Activity size={18}/></span><div><b>AI Classification</b><small>ResNet50 · Good / Bad</small></div><Check size={17}/></div><div><span className="process-icon"><Scale size={18}/></span><div><b>Weight Grading</b><small>Input berat manual · SNI</small></div><Check size={17}/></div></div><div className="system-footnote">Integrasi sensor HX711 dan servo belum diaktifkan pada dashboard ini.</div></section></div>
+        <div className="bottom-grid"><section className="card history-card"><div className="card-heading compact"><div><div className="kicker">03 / RECENT ACTIVITY</div><h2>Riwayat Pemeriksaan</h2></div><button className="text-button" onClick={()=>setActiveTab('history')}>Lihat semua <ArrowRight size={15}/></button></div><HistoryTable rows={history.slice(0,5)}/></section><section className="card system-info"><div className="kicker">SYSTEM OVERVIEW</div><h2>Alur Pemrosesan</h2><div className="process-list"><div><span className="process-icon"><Camera size={18}/></span><div><b>Image Acquisition</b><small>Webcam / Upload Foto</small></div><Check size={17}/></div><div><span className="process-icon"><Activity size={18}/></span><div><b>AI Classification</b><small>ResNet50 · Good / Bad</small></div><Check size={17}/></div><div><span className="process-icon"><Scale size={18}/></span><div><b>Weight Grading</b><small>Input berat manual · SNI</small></div><Check size={17}/></div></div><div className="system-footnote"></div></section></div>
       </>:<><div className="heading-row"><div><div className="eyebrow">DATA MONITORING</div><h1>Riwayat Sortasi<span className="title-dot">.</span></h1><p className="subtitle">Riwayat pemeriksaan permanen yang tersimpan di database SQLite.</p></div><button className="btn secondary" onClick={downloadCsv} disabled={!history.length}><Download size={17}/> Ekspor CSV</button></div><div className="card history-page"><div className="card-heading compact"><div><h2>Semua Pemeriksaan</h2><p>{historyLoading?'Memuat data...':`${history.length} hasil tersimpan di SQLite`}</p></div><div className="history-actions"><button className="btn subtle" onClick={loadHistory}><RefreshCw size={16}/> Muat ulang</button><button className="btn subtle" onClick={clearHistory} disabled={!history.length}><RotateCcw size={16}/> Hapus semua</button></div></div>{historyError?<p className="inline-error">{historyError}</p>:null}<HistoryTable rows={history}/></div></>}
-      <footer><span>© 2026 Poptato — PBL Smart Potato Grading</span><span>Powered by ResNet50 · FastAPI · React</span></footer>
+      <footer><span>© 2026 Poptato</span><span>Kelompok 3 · Golongan E</span></footer>
       </div>
     </main>
   </div>
@@ -257,78 +257,109 @@ function HistoryTable({rows}){return <div className="table-scroll"><table><thead
 function HardwareMonitor() {
   const [hardware, setHardware] = useState(null)
   const [errorHardware, setErrorHardware] = useState('')
+  const [lastSync, setLastSync] = useState(null)
 
   useEffect(() => {
     let aktif = true
 
     async function ambilBerat() {
       try {
-        const response = await fetch(
-          `${BASE}/hardware/berat`
-        )
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`)
-        }
+        const response = await fetch(`${BASE}/hardware/berat`)
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
         const hasil = await response.json()
+        if (!hasil.data) throw new Error('Data kosong')
 
         if (aktif) {
           setHardware(hasil.data)
+          setLastSync(new Date())
           setErrorHardware('')
         }
       } catch (error) {
-        if (aktif) {
-          setErrorHardware('Data hardware belum tersedia')
-        }
+        if (aktif) setErrorHardware('Koneksi data hardware belum tersedia')
       }
     }
 
     ambilBerat()
-
     const interval = setInterval(ambilBerat, 2000)
-
     return () => {
       aktif = false
       clearInterval(interval)
     }
   }, [])
 
+  const connected = Boolean(hardware && !errorHardware)
+  const weightValue = Number(hardware?.berat_gram)
+  const validWeight = hardware?.berat_gram != null && Number.isFinite(weightValue)
+  const updatedAt = hardware?.waktu ? new Date(hardware.waktu) : null
+  const updateLabel = updatedAt && !Number.isNaN(updatedAt.getTime())
+    ? updatedAt.toLocaleString('id-ID')
+    : 'Belum tersedia'
+
+  const panelStyle = {
+    background: 'var(--surface-secondary, rgba(148,163,184,.06))',
+    border: '1px solid var(--border, rgba(148,163,184,.18))',
+    borderRadius: 14,
+    padding: '18px 20px',
+    minWidth: 0,
+  }
+
   return (
-    <section className="card" style={{padding: 24}}>
-      <div className="kicker">
-        HARDWARE MONITORING
+    <section className="card" style={{padding: 24, marginBottom: 24}}>
+      <div className="card-heading" style={{marginBottom: 20, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap'}}>
+        <div>
+          <div className="kicker">HARDWARE MONITORING</div>
+          <h2 style={{marginTop: 8}}>Monitoring Load Cell HX711</h2>
+          <p style={{marginTop: 5}}>Pembacaan berat kentang dari ESP32 secara berkala.</p>
+        </div>
+        <Pill kind={connected ? 'success' : 'neutral'}>
+          <span className={'statusdot ' + (connected ? 'green' : '')}/>
+          {connected ? 'TERHUBUNG' : 'TIDAK TERHUBUNG'}
+        </Pill>
       </div>
 
-      <h2>Monitoring Load Cell HX711</h2>
+      <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 14}}>
+        <div style={panelStyle}>
+          <div className="metric-top">
+            <span className="metric-label">Berat Terdeteksi</span>
+            <span className="metric-icon green"><Scale size={18}/></span>
+          </div>
+          <div className="metric-value" style={{marginTop: 12, fontSize: 'clamp(26px, 3vw, 36px)', fontWeight: 750}}>
+            {connected && validWeight ? format(weightValue, 2) : '—'} <span style={{fontSize: 16, fontWeight: 500}}>gram</span>
+          </div>
+          <div className="metric-note">Sensor HX711 · Load cell</div>
+        </div>
 
-      {hardware ? (
-        <>
-          <h1>
-            {format(hardware.berat_gram, 2)} gram
-          </h1>
+        <div style={panelStyle}>
+          <div className="metric-top">
+            <span className="metric-label">Kategori Berat</span>
+            <span className="metric-icon blue"><Layers3 size={18}/></span>
+          </div>
+          <div style={{marginTop: 16, fontSize: 23, fontWeight: 700, overflowWrap: 'anywhere'}}>
+            {connected ? (hardware.kategori || 'Belum dikategorikan') : '—'}
+          </div>
+          <div className="metric-note" style={{marginTop: 8}}>Kategori dari data ESP32</div>
+        </div>
 
-          <p>
-            Kategori: <strong>{hardware.kategori}</strong>
-          </p>
-
-          <p>
-            Pembaruan terakhir:
-            {' '}
-            {new Date(hardware.waktu)
-              .toLocaleString('id-ID')}
-          </p>
-        </>
-      ) : (
-        <p>Menunggu data dari ESP32...</p>
-      )}
+        <div style={panelStyle}>
+          <div className="metric-top">
+            <span className="metric-label">Pembaruan Data</span>
+            <span className="metric-icon blue"><Clock3 size={18}/></span>
+          </div>
+          <div style={{marginTop: 16, fontSize: 16, fontWeight: 650, lineHeight: 1.5}}>
+            {connected ? updateLabel : 'Menunggu koneksi'}
+          </div>
+          <div className="metric-note" style={{marginTop: 8}}>
+            {connected && lastSync ? `Sinkronisasi: ${lastSync.toLocaleTimeString('id-ID')}` : 'Refresh otomatis setiap 2 detik'}
+          </div>
+        </div>
+      </div>
 
       {errorHardware && (
-        <p className="inline-error">
-          {errorHardware}
+        <p className="inline-error" style={{marginTop: 14, display: 'flex', alignItems: 'center', gap: 8}}>
+          <CircleAlert size={16}/> {errorHardware}. Pastikan ESP32 mengirim data ke API.
         </p>
       )}
     </section>
   )
 }
-
