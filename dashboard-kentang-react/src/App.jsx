@@ -112,13 +112,48 @@ export default function App(){
     const url=URL.createObjectURL(nextFile)
     previewRef.current=url;setPreview(url);setFile(nextFile);setResult(null);setError('')
   },[])
-  const capture=useCallback(()=>{
-    const video=videoRef.current
-    if(!video?.videoWidth){setError('Kamera belum siap.');return}
-    const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight
-    canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height)
-    canvas.toBlob(blob=>{if(blob)replaceFile(new File([blob],`kentang-${Date.now()}.jpg`,{type:'image/jpeg'}))},'image/jpeg',0.92)
-  },[replaceFile])
+  // const capture=useCallback(()=>{
+  //   const video=videoRef.current
+  //   if(!video?.videoWidth){setError('Kamera belum siap.');return}
+  //   const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight
+  //   canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height)
+  //   canvas.toBlob(blob=>{if(blob)replaceFile(new File([blob],`kentang-${Date.now()}.jpg`,{type:'image/jpeg'}))},'image/jpeg',0.92)
+  // },[replaceFile])
+
+  const capture = useCallback(() => {
+    const video = videoRef.current;
+
+    if (!video?.videoWidth) {
+      setError('Kamera belum siap.');
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    const size = Math.min(video.videoWidth, video.videoHeight);
+
+    canvas.width = size;
+    canvas.height = size;
+
+    const sx = (video.videoWidth - size) / 2;
+    const sy = (video.videoHeight - size) / 2;
+
+    canvas.getContext('2d').drawImage(
+      video,
+      sx, sy, size, size,
+      0, 0, size, size
+    );
+
+    canvas.toBlob(blob => {
+      if (blob) {
+        replaceFile(
+          new File([blob], `kentang-${Date.now()}.jpg`, {
+            type: 'image/jpeg'
+          })
+        );
+      }
+    }, 'image/jpeg', 0.92);
+  }, [replaceFile]);
+
   const onFile=(e)=>{replaceFile(e.target.files?.[0]);e.target.value=''}
   const predict=async()=>{
     if(!file){setError('Ambil gambar dari kamera atau unggah foto terlebih dahulu.');return}
